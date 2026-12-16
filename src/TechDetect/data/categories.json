@@ -55,7 +55,6 @@
     "groups": [
       3
     ],
-    "html": "<input[^>]+name=\"ci_csrf_token\"\\;version:2+",
     "name": "Wikis",
     "priority": 1
   },
@@ -518,7 +517,7 @@
     "groups": [
       2
     ],
-    "name": "Personalization",
+    "name": "Personalisation",
     "priority": 9
   },
   "77": {
@@ -770,6 +769,14 @@
       6
     ],
     "name": "Fundraising & donations",
+    "priority": 9
+  },
+  "112": {
+    "groups": [
+      5,
+      9
+    ],
+    "name": "Artificial Intelligence",
     "priority": 9
   }
 }

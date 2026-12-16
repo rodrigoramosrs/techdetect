@@ -64,4 +64,16 @@ public class Technology
 
     [JsonPropertyName("excludes")]
     public JsonElement Excludes { get; set; }
+
+    [JsonPropertyName("scripts")]
+    public JsonElement Scripts { get; set; }
+
+    [JsonPropertyName("text")]
+    public JsonElement Text { get; set; }
+
+    [JsonPropertyName("css")]
+    public JsonElement Css { get; set; }
+
+    [JsonPropertyName("requiresCategory")]
+    public List<int> RequiresCategory { get; set; } = new();
 }

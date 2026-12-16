@@ -2,7 +2,7 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [NuGet publishing](docs/nuget-publishing.md)
 
-Technology fingerprint prober for .NET. TechDetect is a port of the Wappalyzer detection engine: it reads the official `technologies.json` definitions (plus `categories.json` and `groups.json`) and identifies a web target tech stack via static HTTP analysis - headers, HTML, cookies, meta tags, script sources, DOM selectors and JS globals. No browser involved.
+Technology fingerprint prober for .NET. TechDetect is a port of the Wappalyzer detection engine: it reads the official `technologies.json` definitions (plus `categories.json` and `groups.json`) and identifies a web target tech stack via static HTTP analysis - headers, HTML, cookies, meta tags, script sources, DOM selectors, JS globals, inline script contents, visible text and inline styles. No browser involved.
 
 Available as a **library** (`TechDetect`) and as a **CLI** (`TechDetect.Cli`).
 
@@ -42,7 +42,7 @@ Options: `--json` (machine-readable output), `--min-confidence <0-100>`, `--data
 
 ## Detection data
 
-The JSON definitions in `src/TechDetect/data` are copied from the official Wappalyzer project. To update them, replace the three files (`technologies.json`, `categories.json`, `groups.json`) - no code change needed.
+The JSON definitions in `src/TechDetect/data` come from the public `enthec/webappanalyzer` maintenance fork of the Wappalyzer definitions (the official repository is no longer public), last merged at commit `64231c0` (2026-12-10; 7,728 technologies). To update them, replace the three files (`technologies.json`, `categories.json`, `groups.json`) and check schema compatibility with the engine.
 
 ## NuGet
 

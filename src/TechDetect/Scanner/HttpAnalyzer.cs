@@ -1,5 +1,8 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using AngleSharp.Dom;
+using AngleSharp.Html.Dom;
 using TechDetect.Analyzers;
 using TechDetect.Core;
 using TechDetect.Models;
@@ -21,8 +24,12 @@ public class HttpAnalyzer
         var meta = MetaParser.Parse(soup);
         var scriptSrc = ScriptSrcParser.Extract(response.Url, soup);
 
-        // Inline JS globals
+        // Inline JS globals, inline <script> contents ("scripts") and inline
+        // <style> contents ("css"). External files are not fetched in static
+        // mode, only their URLs are known (scriptSrc).
         var jsContexts = new List<JsContext>();
+        var inlineScripts = new List<string>();
+        var cssTexts = new List<string>();
         var parser = new AngleSharp.Html.Parser.HtmlParser();
         var doc = parser.ParseDocument(soup);
         foreach (var script in doc.QuerySelectorAll("script"))
@@ -31,8 +38,12 @@ public class HttpAnalyzer
             {
                 var ctx = JsAnalyzer.ExtractGlobals(script.TextContent);
                 jsContexts.AddRange(ctx);
+                inlineScripts.Add(script.TextContent);
             }
         }
+        foreach (var style in doc.QuerySelectorAll("style"))
+            cssTexts.Add(style.TextContent);
+        var visibleText = ExtractVisibleText(doc);
 
         var result = new Dictionary<string, TechnologyMatch>(StringComparer.OrdinalIgnoreCase);
 
@@ -108,8 +119,30 @@ public class HttpAnalyzer
                 if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
             }
 
+            // scripts (inline JavaScript source code)
+            if (!detected && tech.Scripts.ValueKind != JsonValueKind.Undefined)
+            {
+                var res = Matcher.MatchPattern(tech.Scripts, inlineScripts);
+                if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
+            }
+
+            // text (visible text, script/style excluded)
+            if (!detected && tech.Text.ValueKind != JsonValueKind.Undefined)
+            {
+                var res = Matcher.MatchPattern(tech.Text, visibleText);
+                if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
+            }
+
+            // css (inline stylesheet rules)
+            if (!detected && tech.Css.ValueKind != JsonValueKind.Undefined)
+            {
+                var res = Matcher.MatchPattern(tech.Css, cssTexts);
+                if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
+            }
+
             // dns (skip for now)
             // robots (skip for now)
+            // probe (skip for now: would need extra requests beyond the fetched page)
 
             if (detected)
             {
@@ -122,51 +155,164 @@ public class HttpAnalyzer
             }
         }
 
-        // Resolve implies / requires / excludes
+        // Resolve implies / excludes / requires / requiresCategory
         var final = new Dictionary<string, DetectionResult>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var kvp in result)
         {
-            var techName = kvp.Key;
-            var match = kvp.Value;
-            var tech = match.Tech;
-
-            if (!final.ContainsKey(techName))
-            {
-                final[techName] = CreateResult(techName, match);
-            }
-
-            // Implies
-            AddImplied(final, tech.Implies);
-
-            // Requires (just track, don't enforce for now)
-            // Excludes
-            if (tech.Excludes.ValueKind != JsonValueKind.Undefined)
-            {
-                var excludes = ParseStringOrArray(tech.Excludes);
-                foreach (var ex in excludes)
-                    final.Remove(ex);
-            }
+            if (!final.ContainsKey(kvp.Key))
+                final[kvp.Key] = CreateResult(kvp.Key, kvp.Value);
         }
+
+        ExpandImplies(final);
+        ApplyExcludes(final);
+        EnforceRequires(final);
 
         return final;
     }
 
-    private void AddImplied(Dictionary<string, DetectionResult> final, JsonElement implies)
+    private static readonly string TagSeparator = new string(new[] { (char)92, ';' });
+
+    private void ExpandImplies(Dictionary<string, DetectionResult> final)
     {
-        var list = ParseStringOrArray(implies);
-        foreach (var name in list)
+        var processed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var queue = new Queue<string>(final.Keys);
+        while (queue.Count > 0)
         {
-            if (final.ContainsKey(name)) continue;
-            if (!_config.Technologies.TryGetValue(name, out var tech)) continue;
-            final[name] = new DetectionResult
+            var name = queue.Dequeue();
+            if (!processed.Add(name)) continue;
+            if (!TryGetTech(name, out _, out var tech)) continue;
+            foreach (var (target, confidence, version) in ParseTagged(tech.Implies))
             {
-                Name = name,
-                Version = "",
-                Confidence = 100,
-                Categories = GetCategories(tech),
-                Groups = GetGroups(tech)
-            };
+                if (final.ContainsKey(target)) continue;
+                if (!TryGetTech(target, out var canonical, out var impliedTech)) continue;
+                final[canonical] = new DetectionResult
+                {
+                    Name = canonical,
+                    Version = version,
+                    Confidence = confidence,
+                    Categories = GetCategories(impliedTech),
+                    Groups = GetGroups(impliedTech)
+                };
+                queue.Enqueue(canonical);
+            }
+        }
+    }
+
+    private void ApplyExcludes(Dictionary<string, DetectionResult> final)
+    {
+        foreach (var name in final.Keys.ToList())
+        {
+            if (!TryGetTech(name, out _, out var tech)) continue;
+            foreach (var (excluded, _, _) in ParseTagged(tech.Excludes))
+                final.Remove(excluded);
+        }
+    }
+
+    // Upstream semantics: a tech with "requires" only counts when every required
+    // tech was identified, and "requiresCategory" needs another identified tech
+    // in that category. Iterate to a fixpoint so removals cascade.
+    private void EnforceRequires(Dictionary<string, DetectionResult> final)
+    {
+        var changed = true;
+        while (changed)
+        {
+            changed = false;
+            foreach (var name in final.Keys.ToList())
+            {
+                if (!TryGetTech(name, out _, out var tech)) continue;
+                var satisfied = true;
+                foreach (var required in ParseStringOrArray(tech.Requires).Select(n => n.Split(TagSeparator)[0].Trim()))
+                {
+                    if (required.Length == 0 || required.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!final.ContainsKey(required)) { satisfied = false; break; }
+                }
+                if (satisfied && tech.RequiresCategory.Count > 0)
+                {
+                    satisfied = final.Keys.Any(other =>
+                        !other.Equals(name, StringComparison.OrdinalIgnoreCase) &&
+                        TryGetTech(other, out _, out var otherTech) &&
+                        otherTech.Categories.Any(c => tech.RequiresCategory.Contains(c)));
+                }
+                if (!satisfied)
+                {
+                    final.Remove(name);
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    private bool TryGetTech(string name, out string canonicalName, out Technology tech)
+    {
+        if (_config.Technologies.TryGetValue(name, out var exact))
+        {
+            canonicalName = name;
+            tech = exact;
+            return true;
+        }
+        foreach (var key in _config.Technologies.Keys)
+            if (string.Equals(key, name, StringComparison.OrdinalIgnoreCase))
+            {
+                canonicalName = key;
+                tech = _config.Technologies[key];
+                return true;
+            }
+        canonicalName = "";
+        tech = null!;
+        return false;
+    }
+
+    // Entries may carry tags after "\;": name<TAGSEP>confidence:50<TAGSEP>version:1.2
+    private static IEnumerable<(string Name, int Confidence, string Version)> ParseTagged(JsonElement element)
+    {
+        foreach (var raw in ParseStringOrArray(element))
+        {
+            var parts = raw.Split(TagSeparator);
+            var name = parts[0].Trim();
+            if (name.Length == 0) continue;
+            var confidence = 100;
+            var version = "";
+            foreach (var tag in parts.Skip(1))
+            {
+                var kv = tag.Split(':', 2);
+                if (kv.Length != 2) continue;
+                if (kv[0].Trim().Equals("confidence", StringComparison.OrdinalIgnoreCase)
+                    && int.TryParse(kv[1].Trim(), out var parsedConfidence))
+                    confidence = parsedConfidence;
+                else if (kv[0].Trim().Equals("version", StringComparison.OrdinalIgnoreCase))
+                    version = kv[1].Trim().Trim('\'', '"');
+            }
+            yield return (name, confidence, version);
+        }
+    }
+
+    private static string ExtractVisibleText(IHtmlDocument doc)
+    {
+        var body = doc.Body;
+        if (body == null) return "";
+        var sb = new StringBuilder();
+        AppendVisibleText(body, sb);
+        return sb.ToString();
+    }
+
+    private static void AppendVisibleText(INode node, StringBuilder sb)
+    {
+        foreach (var child in node.ChildNodes)
+        {
+            if (child is IElement element &&
+                (element.TagName.Equals("SCRIPT", StringComparison.OrdinalIgnoreCase)
+                 || element.TagName.Equals("STYLE", StringComparison.OrdinalIgnoreCase)))
+                continue;
+            if (child is IText textNode)
+            {
+                sb.Append(textNode.Data);
+                sb.Append(' ');
+            }
+            else
+            {
+                AppendVisibleText(child, sb);
+            }
         }
     }
 

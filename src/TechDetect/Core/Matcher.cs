@@ -9,6 +9,9 @@ public static class Matcher
 {
     public static MatchResult NoMatch => new(false, "", 0);
 
+    // A pathological pattern must not hang a whole scan.
+    private static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(2);
+
     public static (string cleanRegex, string versionType, int confidence) ParsePattern(string pattern)
     {
         int confidence = 100;
@@ -110,18 +113,22 @@ public static class Matcher
 
         try
         {
-            var match = Regex.Match(input, cleanRegex, RegexOptions.IgnoreCase);
+            var match = Regex.Match(input, cleanRegex, RegexOptions.IgnoreCase, MatchTimeout);
             if (match.Success)
             {
                 return new MatchResult(true, GetVersion(match, versionType), confidence);
             }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return NoMatch;
         }
         catch (RegexParseException)
         {
             // Try escaping problematic chars
             try
             {
-                var match = Regex.Match(input, Regex.Escape(cleanRegex), RegexOptions.IgnoreCase);
+                var match = Regex.Match(input, Regex.Escape(cleanRegex), RegexOptions.IgnoreCase, MatchTimeout);
                 if (match.Success)
                     return new MatchResult(true, GetVersion(match, versionType), confidence);
             }

@@ -7,7 +7,7 @@
     <RootNamespace>TechDetect</RootNamespace>
     <AssemblyName>TechDetect</AssemblyName>
     <PackageId>TechDetect</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>

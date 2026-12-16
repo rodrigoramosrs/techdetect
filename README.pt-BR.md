@@ -2,7 +2,7 @@
 
 **Português (Brasil)** · [English](README.md)
 
-Sonda de fingerprint de tecnologia para .NET. O TechDetect é um port do motor de detecção do Wappalyzer: lê as definições oficiais `technologies.json` (mais `categories.json` e `groups.json`) e identifica a stack de tecnologia de um alvo web por análise HTTP estática - headers, HTML, cookies, meta tags, fontes de script, seletores DOM e variáveis JS globais. Sem navegador envolvido.
+Sonda de fingerprint de tecnologia para .NET. O TechDetect é um port do motor de detecção do Wappalyzer: lê as definições oficiais `technologies.json` (mais `categories.json` e `groups.json`) e identifica a stack de tecnologia de um alvo web por análise HTTP estática - headers, HTML, cookies, meta tags, fontes de script, seletores DOM, variáveis JS globais, conteúdo de scripts inline, texto visível e estilos inline. Sem navegador envolvido.
 
 Disponível como **biblioteca** (`TechDetect`) e como **CLI** (`TechDetect.Cli`).
 
@@ -52,7 +52,7 @@ As definições de detecção (`technologies.json`, `categories.json`, `groups.j
 
 ## Dados de detecção
 
-As definições JSON em `src/TechDetect/data` foram copiadas do projeto oficial do Wappalyzer. Para atualizá-las, substitua os três arquivos (`technologies.json`, `categories.json`, `groups.json`) - nenhuma mudança de código é necessária.
+As definições JSON em `src/TechDetect/data` vêm do fork público de manutenção `enthec/webappanalyzer` das definições do Wappalyzer (o repositório oficial não é mais público), mescladas por último na commit `64231c0` (2026-12-10; 7.728 tecnologias). Para atualizá-las, substitua os três arquivos (`technologies.json`, `categories.json`, `groups.json`) e confira a compatibilidade de schema com o motor.
 
 ## Build e testes
 

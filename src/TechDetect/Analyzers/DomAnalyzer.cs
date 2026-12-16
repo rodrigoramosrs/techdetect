@@ -46,52 +46,65 @@ public class DomAnalyzer
             {
                 if (item.ValueKind != JsonValueKind.String) continue;
                 var (cleanSelector, _, confidence) = Matcher.ParsePattern(item.GetString()!);
-                if (document.QuerySelectorAll(cleanSelector).Any())
+                var safeElements = SafeQuerySelectorAll(document, cleanSelector);
+                if (safeElements != null && safeElements.Any())
                     return new MatchResult(true, "", confidence);
             }
             return Matcher.NoMatch;
         }
 
         // Object: { "selector": { "exists": "", "text": "regex", "attributes": { "src": "regex" } } }
+        // An empty object ("selector": {}) just means the selector must exist.
+        // With sub-checks, all of them must hold for the same element.
+        // ("properties" needs a live DOM and cannot be evaluated statically.)
         if (domConfig.ValueKind == JsonValueKind.Object)
         {
             foreach (var prop in domConfig.EnumerateObject())
             {
                 var selector = prop.Name;
                 var subConfig = prop.Value;
-                var elements = document.QuerySelectorAll(selector);
-                if (!elements.Any()) continue;
+                var elements = SafeQuerySelectorAll(document, selector);
+                if (elements == null || !elements.Any()) continue;
 
-                if (subConfig.ValueKind == JsonValueKind.Object)
+                if (subConfig.ValueKind != JsonValueKind.Object)
+                    return new MatchResult(true, "", 100);
+
+                var subChecks = subConfig.EnumerateObject().ToList();
+                if (subChecks.Count == 0)
+                    return new MatchResult(true, "", 100);
+
+                JsonElement? textPattern = null;
+                JsonElement? attributes = null;
+                foreach (var sub in subChecks)
                 {
-                    foreach (var sub in subConfig.EnumerateObject())
+                    if (sub.Name == "text") textPattern = sub.Value;
+                    else if (sub.Name == "attributes" && sub.Value.ValueKind == JsonValueKind.Object) attributes = sub.Value;
+                }
+                if (textPattern == null && attributes == null) continue;
+
+                foreach (var el in elements)
+                {
+                    var version = "";
+                    var confidence = 100;
+                    var ok = true;
+                    if (textPattern != null)
                     {
-                        if (sub.Name == "exists")
-                            return new MatchResult(true, "", 100);
-
-                        if (sub.Name == "text")
+                        var res = Matcher.MatchPattern(textPattern.Value, el.TextContent);
+                        if (!res.Matched) ok = false;
+                        else { version = res.Version; confidence = res.Confidence; }
+                    }
+                    if (ok && attributes != null)
+                    {
+                        foreach (var attr in attributes.Value.EnumerateObject())
                         {
-                            foreach (var el in elements)
-                            {
-                                var text = el.TextContent;
-                                var res = Matcher.MatchPattern(sub.Value, text);
-                                if (res.Matched) return res;
-                            }
-                        }
-
-                        if (sub.Name == "attributes" && sub.Value.ValueKind == JsonValueKind.Object)
-                        {
-                            foreach (var attr in sub.Value.EnumerateObject())
-                            {
-                                foreach (var el in elements)
-                                {
-                                    var attrVal = el.GetAttribute(attr.Name) ?? "";
-                                    var res = Matcher.MatchPattern(attr.Value, attrVal);
-                                    if (res.Matched) return res;
-                                }
-                            }
+                            var attrVal = el.GetAttribute(attr.Name) ?? "";
+                            var res = Matcher.MatchPattern(attr.Value, attrVal);
+                            if (!res.Matched) { ok = false; break; }
+                            version = res.Version;
+                            confidence = res.Confidence;
                         }
                     }
+                    if (ok) return new MatchResult(true, version, confidence);
                 }
             }
         }
