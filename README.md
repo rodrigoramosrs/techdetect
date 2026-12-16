@@ -42,6 +42,16 @@ Options: `--json` (machine-readable output), `--min-confidence <0-100>`, `--data
 
 The JSON definitions in `src/TechDetect/data` are copied from the official Wappalyzer project. To update them, replace the three files (`technologies.json`, `categories.json`, `groups.json`) - no code change needed.
 
+## NuGet
+
+Install the library package:
+
+```bash
+dotnet add package TechDetect
+```
+
+Detection definitions (technologies.json, categories.json, groups.json) are embedded in the assembly - no data files needed next to the consumer executable. Pass a data directory to the scanner only to override with custom definitions.
+
 ## Build & test
 
 ```bash

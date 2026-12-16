@@ -23,6 +23,9 @@
     <PackageReference Include="AngleSharp" Version="1.5.2" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="data\technologies.json" LogicalName="TechDetect.data.technologies.json" />
+    <EmbeddedResource Include="data\categories.json" LogicalName="TechDetect.data.categories.json" />
+    <EmbeddedResource Include="data\groups.json" LogicalName="TechDetect.data.groups.json" />
     <None Update="data\*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
