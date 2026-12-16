@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TechDetect.Cli/TechDetect.Cli.csproj" />
+    <Project Path="src/TechDetect.Tests/TechDetect.Tests.csproj" />
+    <Project Path="src/TechDetect/TechDetect.csproj" />
+  </Folder>
+</Solution>

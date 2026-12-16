@@ -1,0 +1,15 @@
+## Build results
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+*.user
+*.suo
+TestResults/
+*.nupkg
+*.snupkg
+publish/
+artifacts/

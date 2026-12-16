@@ -1,0 +1,26 @@
+name: Build & Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  DOTNET_VERSION: '10.0.x'
+  CONFIGURATION: Release
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Restore
+        run: dotnet restore TechDetect.slnx
+      - name: Build
+        run: dotnet build TechDetect.slnx -c ${{ env.CONFIGURATION }} --no-restore
+      - name: Test
+        run: dotnet test TechDetect.slnx -c ${{ env.CONFIGURATION }} --no-build
