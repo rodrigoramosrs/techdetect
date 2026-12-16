@@ -1,0 +1,66 @@
+# TechDetect
+
+**Português (Brasil)** · [English](README.md)
+
+Sonda de fingerprint de tecnologia para .NET. O TechDetect é um port do motor de detecção do Wappalyzer: lê as definições oficiais `technologies.json` (mais `categories.json` e `groups.json`) e identifica a stack de tecnologia de um alvo web por análise HTTP estática - headers, HTML, cookies, meta tags, fontes de script, seletores DOM e variáveis JS globais. Sem navegador envolvido.
+
+Disponível como **biblioteca** (`TechDetect`) e como **CLI** (`TechDetect.Cli`).
+
+## Estrutura
+
+| Projeto | Responsabilidade |
+|---|---|
+| `src/TechDetect` (biblioteca) | `Core` Config/Matcher/Requester, `Analyzers` (DOM/JS/Meta/ScriptSrc), orquestração `Scanner`, DTOs `Models`, definições `data/*.json` |
+| `src/TechDetect.Cli` | Front end de linha de comando sobre a biblioteca |
+| `src/TechDetect.Tests` | Testes unitários (carregamento das definições JSON, matching de padrões) |
+
+## Uso da biblioteca
+
+```csharp
+using TechDetect.Scanner;
+
+using var scanner = new WappalyzerScanner(); // carrega os dados embutidos na assembly
+
+var result = await scanner.AnalyzeAsync("https://example.com");
+
+foreach (var tech in result.Values.OrderByDescending(t => t.Confidence))
+{
+    var version = string.IsNullOrEmpty(tech.Version) ? "" : $" v{tech.Version}";
+    Console.WriteLine($"  - {tech.Name}{version} (conf: {tech.Confidence}%) [{string.Join(", ", tech.Categories)}]");
+}
+```
+
+## Uso da CLI
+
+```bash
+dotnet run --project src/TechDetect.Cli -- detect https://example.com
+dotnet run --project src/TechDetect.Cli -- detect example.com --json --min-confidence 50
+dotnet run --project src/TechDetect.Cli -- batch urls.txt
+```
+
+Opções: `--json` (saída legível por máquina), `--min-confidence <0-100>`, `--data-dir <caminho>` (pasta com as definições JSON), `--cookie <valor>`.
+
+## NuGet
+
+Instale o pacote da biblioteca:
+
+```bash
+dotnet add package TechDetect
+```
+
+As definições de detecção (`technologies.json`, `categories.json`, `groups.json`) estão **embutidas na assembly** - nenhum arquivo de dados é necessário ao lado do executável do consumidor. Passe um diretório de dados ao scanner apenas para sobrescrever com definições customizadas. Status da publicação e passo a passo: [docs/nuget-publishing.pt-BR.md](docs/nuget-publishing.pt-BR.md).
+
+## Dados de detecção
+
+As definições JSON em `src/TechDetect/data` foram copiadas do projeto oficial do Wappalyzer. Para atualizá-las, substitua os três arquivos (`technologies.json`, `categories.json`, `groups.json`) - nenhuma mudança de código é necessária.
+
+## Build e testes
+
+```bash
+dotnet build TechDetect.slnx
+dotnet test TechDetect.slnx
+```
+
+## Licença
+
+MIT - veja `LICENSE`.

@@ -1,5 +1,7 @@
 # TechDetect
 
+**English** · [Português (Brasil)](README.pt-BR.md) · [NuGet publishing](docs/nuget-publishing.md)
+
 Technology fingerprint prober for .NET. TechDetect is a port of the Wappalyzer detection engine: it reads the official `technologies.json` definitions (plus `categories.json` and `groups.json`) and identifies a web target tech stack via static HTTP analysis - headers, HTML, cookies, meta tags, script sources, DOM selectors and JS globals. No browser involved.
 
 Available as a **library** (`TechDetect`) and as a **CLI** (`TechDetect.Cli`).
