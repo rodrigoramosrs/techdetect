@@ -4,7 +4,7 @@
 
 Status (verificado no navegador em 2026-12-16):
 
-- O `TechDetect` **1.0.0 foi enviado em 2026-12-16** pela página de upload do nuget.org (validação OK; indexação em andamento - IDs novos podem levar até uma hora para aparecer na busca e no restore). Página do pacote: https://www.nuget.org/packages/TechDetect
+- O `TechDetect` **1.0.0 foi enviado em 2026-12-16** pela página de upload do nuget.org (validação OK; **indexado e disponível para restore**, verificado via API flat-container em 2026-12-16). Página do pacote: https://www.nuget.org/packages/TechDetect
 - O pacote irmão `WafSight` (mesma conta `rodrigoramosrs`) está publicado no nuget.org via CI com Trusted Publishing OIDC - esta configuração é o mesmo padrão dele.
 - O pacote em si está pronto: metadados (licença MIT por expression, README, tags, repositório), `dotnet pack` verificado, pacote de símbolos gerado.
 
