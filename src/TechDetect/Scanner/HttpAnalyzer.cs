@@ -24,11 +24,13 @@ public class HttpAnalyzer
         var meta = MetaParser.Parse(soup);
         var scriptSrc = ScriptSrcParser.Extract(response.Url, soup);
 
-        // Inline JS globals, inline <script> contents ("scripts") and inline
-        // <style> contents ("css"). External files are not fetched in static
-        // mode, only their URLs are known (scriptSrc).
+        // JS globals, script contents ("scripts") and stylesheet rules ("css")
+        // from inline <script>/<style> plus external contents fetched by the
+        // scanner into the response. External files referenced by the page
+        // are fetched (bounded) by the scanner; direct analyzer use stays
+        // inline-only.
         var jsContexts = new List<JsContext>();
-        var inlineScripts = new List<string>();
+        var scriptContents = new List<string>();
         var cssTexts = new List<string>();
         var parser = new AngleSharp.Html.Parser.HtmlParser();
         var doc = parser.ParseDocument(soup);
@@ -38,11 +40,18 @@ public class HttpAnalyzer
             {
                 var ctx = JsAnalyzer.ExtractGlobals(script.TextContent);
                 jsContexts.AddRange(ctx);
-                inlineScripts.Add(script.TextContent);
+                scriptContents.Add(script.TextContent);
             }
+        }
+        foreach (var externalScript in response.ExternalScripts)
+        {
+            jsContexts.AddRange(JsAnalyzer.ExtractGlobals(externalScript));
+            scriptContents.Add(externalScript);
         }
         foreach (var style in doc.QuerySelectorAll("style"))
             cssTexts.Add(style.TextContent);
+        cssTexts.AddRange(response.ExternalStylesheets);
+        var xhrInputs = scriptSrc.Concat(scriptContents).ToList();
         var visibleText = ExtractVisibleText(doc);
 
         var result = new Dictionary<string, TechnologyMatch>(StringComparer.OrdinalIgnoreCase);
@@ -77,10 +86,11 @@ public class HttpAnalyzer
                 if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
             }
 
-            // xhr (treat like scriptSrc in HTTP mode)
+            // xhr (static approximation: script URLs + script contents, where
+            // fetch/XHR call URLs appear as strings)
             if (!detected && tech.Xhr.ValueKind != JsonValueKind.Undefined)
             {
-                var res = Matcher.MatchPattern(tech.Xhr, scriptSrc);
+                var res = Matcher.MatchPattern(tech.Xhr, xhrInputs);
                 if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
             }
 
@@ -122,7 +132,7 @@ public class HttpAnalyzer
             // scripts (inline JavaScript source code)
             if (!detected && tech.Scripts.ValueKind != JsonValueKind.Undefined)
             {
-                var res = Matcher.MatchPattern(tech.Scripts, inlineScripts);
+                var res = Matcher.MatchPattern(tech.Scripts, scriptContents);
                 if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
             }
 
@@ -140,9 +150,15 @@ public class HttpAnalyzer
                 if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
             }
 
+            // robots (robots.txt content, fetched by the scanner when needed)
+            if (!detected && tech.Robots.ValueKind != JsonValueKind.Undefined && response.RobotsText.Length > 0)
+            {
+                var res = Matcher.MatchPattern(tech.Robots, response.RobotsText);
+                if (res.Matched) { detected = true; version = res.Version; confidence = res.Confidence; }
+            }
+
             // dns (skip for now)
-            // robots (skip for now)
-            // probe (skip for now: would need extra requests beyond the fetched page)
+            // probe (handled by the scanner, which can issue the extra requests)
 
             if (detected)
             {
@@ -330,12 +346,16 @@ public class HttpAnalyzer
 
     private DetectionResult CreateResult(string techName, TechnologyMatch match)
     {
-        var tech = match.Tech;
+        return MakeResult(techName, match.Tech, match.Version, match.Confidence);
+    }
+
+    internal DetectionResult MakeResult(string techName, Technology tech, string version, int confidence)
+    {
         return new DetectionResult
         {
             Name = techName,
-            Version = match.Version,
-            Confidence = match.Confidence,
+            Version = version,
+            Confidence = confidence,
             Categories = GetCategories(tech),
             Groups = GetGroups(tech)
         };

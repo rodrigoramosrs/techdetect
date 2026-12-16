@@ -9,6 +9,12 @@ public class HttpResponseData
     public Dictionary<string, string> Headers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> Cookies { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public string? ContentType { get; set; }
+    public int StatusCode { get; set; }
+    // Contents of external scripts/stylesheets referenced by the page,
+    // fetched (bounded) by the scanner; empty for direct analyzer use.
+    public List<string> ExternalScripts { get; set; } = new();
+    public List<string> ExternalStylesheets { get; set; } = new();
+    public string RobotsText { get; set; } = "";
 }
 
 public class Requester : IDisposable
@@ -84,6 +90,7 @@ public class Requester : IDisposable
                 Headers = headers,
                 Cookies = cookies,
                 ContentType = response.Content.Headers.ContentType?.ToString(),
+                StatusCode = (int)response.StatusCode,
             };
         }
         catch (Exception ex)

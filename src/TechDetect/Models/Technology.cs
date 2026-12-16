@@ -76,4 +76,7 @@ public class Technology
 
     [JsonPropertyName("requiresCategory")]
     public List<int> RequiresCategory { get; set; } = new();
+
+    [JsonPropertyName("probe")]
+    public JsonElement Probe { get; set; }
 }
