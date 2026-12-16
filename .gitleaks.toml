@@ -1,0 +1,7 @@
+# Gitleaks config: build artifacts contain vendored minified Playwright
+# bundles that false-positive as generic-api-key (bin/obj are gitignored).
+# Tracked source and git history are still scanned.
+title = "gitleaks allowlist for build artifacts"
+
+[allowlist]
+paths = ['''[/\\](bin|obj)[/\\]''']
