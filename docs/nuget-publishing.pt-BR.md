@@ -4,7 +4,7 @@
 
 Status (verificado no navegador em 2026-12-16):
 
-- `https://www.nuget.org/packages/TechDetect` retorna **404 Page Not Found** - o ID do pacote está livre e nada foi publicado ainda.
+- O `TechDetect` **1.0.0 foi enviado em 2026-12-16** pela página de upload do nuget.org (validação OK; indexação em andamento - IDs novos podem levar até uma hora para aparecer na busca e no restore). Página do pacote: https://www.nuget.org/packages/TechDetect
 - O pacote irmão `WafSight` (mesma conta `rodrigoramosrs`) está publicado no nuget.org via CI com Trusted Publishing OIDC - esta configuração é o mesmo padrão dele.
 - O pacote em si está pronto: metadados (licença MIT por expression, README, tags, repositório), `dotnet pack` verificado, pacote de símbolos gerado.
 
@@ -12,6 +12,7 @@ Status (verificado no navegador em 2026-12-16):
 
 - `.github/workflows/publish-nuget.yml` roda no push para a `main` (ou manualmente via `workflow_dispatch`): empacota `src/TechDetect/TechDetect.csproj`, troca um token OIDC de curta duração por uma API key temporária do NuGet (`NuGet/login@v1`, permissão `id-token: write`, usuário da variável `NUGET_USER` do repo = `rodrigoramosrs`), publica no nuget.org e no GitHub Packages (`--skip-duplicate`).
 - Nenhuma API key de longa duração fica armazenada em lugar algum.
+- Policy de Trusted Publishing criada no nuget.org em 2026-12-16 (dono `rodrigoramosrs`, repositório `techdetect`, workflow `publish-nuget.yml`, glob `*`, escopo de push de pacotes novos). Ela começa numa janela de ativação de 7 dias e fica permanente após a primeira publicação via CI bem-sucedida - use o botão "Activate for 7 days" na página Trusted Publishing se a janela expirar antes disso.
 
 ## Passos manuais restantes (lado da conta, uma única vez)
 

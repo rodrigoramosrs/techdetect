@@ -4,7 +4,7 @@
 
 Status (verified in the browser on 2026-12-16):
 
-- `https://www.nuget.org/packages/TechDetect` returns **404 Page Not Found** - the package ID is free and nothing is published yet.
+- `TechDetect` **1.0.0 was uploaded on 2026-12-16** via the nuget.org upload page (validation passed; indexing in progress - new package IDs can take up to an hour to appear in search and restore). Package page: https://www.nuget.org/packages/TechDetect
 - The sibling package `WafSight` (same account `rodrigoramosrs`) is live on nuget.org, published by CI with OIDC trusted publishing - this setup mirrors it.
 - The package itself is ready: metadata (license expression MIT, README, tags, repository), `dotnet pack` verified, symbols package generated.
 
@@ -12,6 +12,7 @@ Status (verified in the browser on 2026-12-16):
 
 - `.github/workflows/publish-nuget.yml` runs on push to `main` (or manually via `workflow_dispatch`): it packs `src/TechDetect/TechDetect.csproj`, exchanges a short-lived OIDC token for a temporary NuGet API key (`NuGet/login@v1`, `id-token: write` permission, user from the `NUGET_USER` repo variable = `rodrigoramosrs`), pushes to nuget.org and to GitHub Packages (`--skip-duplicate`).
 - No long-lived API key is stored anywhere.
+- Trusted Publishing policy created on nuget.org on 2026-12-16 (owner `rodrigoramosrs`, repository `techdetect`, workflow `publish-nuget.yml`, glob `*`, push-new-packages scope). It starts in a 7-day activation window and becomes permanent after the first successful CI publish - use the "Activate for 7 days" button on the Trusted Publishing page if the window expires before that.
 
 ## Remaining manual steps (account side, one time)
 
