@@ -107,3 +107,5 @@ MIT - see `LICENSE`.
 > **The bundled technology definitions (`technologies.json`, `categories.json`, `groups.json`) are from the [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer) project** - the public maintenance fork of the Wappalyzer definitions (GPL-3.0).
 
 Special thanks to the enthec maintainers and contributors for keeping this catalog maintained and updated - TechDetect would not exist without that work. If this project is useful to you, please support the upstream project too: star the repository, report or fix definitions, and contribute at https://github.com/enthec/webappanalyzer.
+
+If you'd like to support TechDetect itself, consider sponsoring via [GitHub Sponsors](https://github.com/sponsors/rodrigoramosrs) - it helps keep the catalog updates and releases coming.

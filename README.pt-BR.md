@@ -107,3 +107,5 @@ MIT - veja `LICENSE`.
 > **As definições de tecnologia incluídas neste projeto (`technologies.json`, `categories.json`, `groups.json`) são do projeto [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer)** - o fork público de manutenção das definições do Wappalyzer (GPL-3.0).
 
 Agradecimento especial aos mantenedores e contribuidores do enthec por manterem este catálogo atualizado - o TechDetect não existiria sem esse trabalho. Se este projeto for útil para você, apoie o upstream também: favorite o repositório, reporte ou corrija definições e contribua em https://github.com/enthec/webappanalyzer.
+
+E, se quiser apoiar o TechDetect em si, considere patrocinar via [GitHub Sponsors](https://github.com/sponsors/rodrigoramosrs) - isso ajuda a manter as atualizações do catálogo e as releases em andamento.
