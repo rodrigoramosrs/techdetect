@@ -85,9 +85,33 @@ jobs:
             git commit -m "chore: update NuGet dependencies to latest stable"
           fi
           git push
+      - name: Build library for signing
+        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
+        run: dotnet build src/TechDetect/TechDetect.csproj --configuration Release
+      - name: Decode signing certificate
+        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
+        id: signing-cert
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+        run: |
+          if [ -z "$CSC_LINK" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "No CSC_LINK secret configured; packaging unsigned."
+          else
+            printf %s "$CSC_LINK" | base64 -d > signing.pfx
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign library assembly
+        if: ${{ (github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true') && steps.signing-cert.outputs.enabled == 'true' }}
+        env:
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y osslsigncode
+          osslsigncode sign -pkcs12 signing.pfx -pass "$CSC_KEY_PASSWORD" -n "TechDetect" -h sha256 -in src/TechDetect/bin/Release/net10.0/TechDetect.dll -out src/TechDetect/bin/Release/net10.0/TechDetect.signed.dll
+          mv src/TechDetect/bin/Release/net10.0/TechDetect.signed.dll src/TechDetect/bin/Release/net10.0/TechDetect.dll
       - name: Pack NuGet
         if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
-        run: dotnet pack src/TechDetect/TechDetect.csproj --configuration Release -o nupkg
+        run: dotnet pack src/TechDetect/TechDetect.csproj --configuration Release --no-build -o nupkg
       - name: List packed files
         if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
         run: ls -la nupkg

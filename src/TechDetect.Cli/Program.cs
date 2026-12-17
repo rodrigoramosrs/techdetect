@@ -1,5 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
 using TechDetect.Scanner;
 
 namespace TechDetect.Cli;
@@ -29,6 +34,9 @@ public static class Program
                 case "--batch":
                 case "-b":
                     return await RunBatchAsync(rest);
+                case "--mcp":
+                case "mcp":
+                    return await RunMcpAsync(rest);
                 case "--version":
                 case "version":
                     Console.WriteLine("TechDetect CLI v" + typeof(Program).Assembly.GetName().Version);
@@ -49,6 +57,38 @@ public static class Program
             Console.Error.WriteLine("Error: " + ex.Message);
             return 1;
         }
+    }
+
+    private static async Task<int> RunMcpAsync(string[] args)
+    {
+        var transport = "stdio";
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--transport" && i + 1 < args.Length)
+                transport = args[++i];
+        }
+        if (!transport.Equals("stdio", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.Error.WriteLine("Unsupported MCP transport: " + transport + ". This build supports stdio only (pass --mcp or --mcp --transport stdio).");
+            return 1;
+        }
+
+        var builder = Host.CreateApplicationBuilder();
+        builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
+        builder.Services
+            .AddMcpServer(options =>
+            {
+                options.ServerInfo = new Implementation
+                {
+                    Name = "TechDetect",
+                    Version = typeof(Program).Assembly.GetName().Version?.ToString() ?? "1.0.1"
+                };
+                options.ServerInstructions = "TechDetect technology fingerprinting: use detect_technology for one URL, detect_many for batches, get_catalog_info for catalog statistics.";
+            })
+            .WithStdioServerTransport()
+            .WithTools<TechDetectMcpTools>();
+        await builder.Build().RunAsync();
+        return 0;
     }
 
     private sealed class Options
@@ -193,6 +233,7 @@ public static class Program
         Console.WriteLine("Usage:");
         Console.WriteLine("  TechDetect detect <url> [url...] [--json] [--min-confidence <0-100>] [--data-dir <path>] [--cookie <value>]");
         Console.WriteLine("  TechDetect batch <file> [--json] [--min-confidence <0-100>] [--data-dir <path>]");
+        Console.WriteLine("  TechDetect --mcp [--transport stdio]   (MCP server over stdio for MCP clients)");
         Console.WriteLine("  TechDetect --version");
         Console.WriteLine("  TechDetect --help");
         Console.WriteLine();
@@ -220,6 +261,8 @@ public sealed class DetectedTechnology
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true)]
 [JsonSerializable(typeof(List<UrlTechnologiesResult>))]
+[JsonSerializable(typeof(UrlTechnologiesResult))]
+[JsonSerializable(typeof(CatalogInfo))]
 public partial class CliJsonContext : JsonSerializerContext
 {
 }
