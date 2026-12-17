@@ -50,6 +50,43 @@ dotnet add package TechDetect
 
 As definições de detecção (`technologies.json`, `categories.json`, `groups.json`) estão **embutidas na assembly** - nenhum arquivo de dados é necessário ao lado do executável do consumidor. Passe um diretório de dados ao scanner apenas para sobrescrever com definições customizadas. Status da publicação e passo a passo: [docs/nuget-publishing.pt-BR.md](docs/nuget-publishing.pt-BR.md).
 
+## Servidor MCP
+
+A CLI também roda como servidor MCP (Model Context Protocol) direto via stdio - sem configuração extra, é o mesmo binário que clientes MCP lançam:
+
+```bash
+TechDetect --mcp
+```
+
+Tools: `detect_technology` (uma URL), `detect_many` (lote) e `get_catalog_info` (estatísticas do catálogo). Os logs vão para stderr; stdout é só protocolo.
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "techdetect": {
+      "command": "C:/path/to/TechDetect.Cli.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+VS Code (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "techdetect": {
+      "type": "stdio",
+      "command": "C:/path/to/TechDetect.Cli.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
 ## Dados de detecção
 
 As definições JSON em `src/TechDetect/data` vêm do fork público de manutenção `enthec/webappanalyzer` das definições do Wappalyzer (o repositório oficial não é mais público), mescladas por último na commit `64231c0` (2026-12-10; 7.728 tecnologias). Para atualizá-las, substitua os três arquivos (`technologies.json`, `categories.json`, `groups.json`) e confira a compatibilidade de schema com o motor. A biblioteca e a CLI rodam em qualquer plataforma e são compatíveis com Native AOT (a CLI define `PublishAot`; publique por SO-alvo com `dotnet publish -r <rid>`).
@@ -64,3 +101,9 @@ dotnet test TechDetect.slnx
 ## Licença
 
 MIT - veja `LICENSE`.
+
+## Créditos e fonte dos dados
+
+> **As definições de tecnologia incluídas neste projeto (`technologies.json`, `categories.json`, `groups.json`) são do projeto [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer)** - o fork público de manutenção das definições do Wappalyzer (GPL-3.0).
+
+Agradecimento especial aos mantenedores e contribuidores do enthec por manterem este catálogo atualizado - o TechDetect não existiria sem esse trabalho. Se este projeto for útil para você, apoie o upstream também: favorite o repositório, reporte ou corrija definições e contribua em https://github.com/enthec/webappanalyzer.

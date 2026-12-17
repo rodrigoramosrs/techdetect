@@ -40,6 +40,43 @@ dotnet run --project src/TechDetect.Cli -- batch urls.txt
 
 Options: `--json` (machine-readable output), `--min-confidence <0-100>`, `--data-dir <path>` (folder with the JSON definitions), `--cookie <value>`.
 
+## MCP server
+
+The CLI also runs as a direct MCP (Model Context Protocol) server over stdio - no extra setup, it is the same binary MCP clients launch:
+
+```bash
+TechDetect --mcp
+```
+
+Tools: `detect_technology` (one URL), `detect_many` (batch) and `get_catalog_info` (catalog statistics). Logs go to stderr; stdout is protocol-only.
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "techdetect": {
+      "command": "C:/path/to/TechDetect.Cli.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+VS Code (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "techdetect": {
+      "type": "stdio",
+      "command": "C:/path/to/TechDetect.Cli.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
 ## Detection data
 
 The JSON definitions in `src/TechDetect/data` come from the public `enthec/webappanalyzer` maintenance fork of the Wappalyzer definitions (the official repository is no longer public), last merged at commit `64231c0` (2026-12-10; 7,728 technologies). To update them, replace the three files (`technologies.json`, `categories.json`, `groups.json`) and check schema compatibility with the engine. The library and CLI run on any platform and are Native AOT-compatible (the CLI sets `PublishAot`; publish per target OS with `dotnet publish -r <rid>`).
@@ -64,3 +101,9 @@ dotnet test TechDetect.slnx
 ## License
 
 MIT - see `LICENSE`.
+
+## Credits and data source
+
+> **The bundled technology definitions (`technologies.json`, `categories.json`, `groups.json`) are from the [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer) project** - the public maintenance fork of the Wappalyzer definitions (GPL-3.0).
+
+Special thanks to the enthec maintainers and contributors for keeping this catalog maintained and updated - TechDetect would not exist without that work. If this project is useful to you, please support the upstream project too: star the repository, report or fix definitions, and contribute at https://github.com/enthec/webappanalyzer.
