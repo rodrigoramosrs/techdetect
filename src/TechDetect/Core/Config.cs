@@ -20,9 +20,9 @@ public class WappalyzerConfig
 
     private WappalyzerConfig(string technologiesJson, string categoriesJson, string groupsJson)
     {
-        Technologies = JsonSerializer.Deserialize<Dictionary<string, Technology>>(technologiesJson) ?? new();
-        Categories = JsonSerializer.Deserialize<Dictionary<string, Category>>(categoriesJson) ?? new();
-        Groups = JsonSerializer.Deserialize<Dictionary<string, Group>>(groupsJson) ?? new();
+        Technologies = JsonSerializer.Deserialize(technologiesJson, TechDetectJsonContext.Default.DictionaryStringTechnology) ?? new();
+        Categories = JsonSerializer.Deserialize(categoriesJson, TechDetectJsonContext.Default.DictionaryStringCategory) ?? new();
+        Groups = JsonSerializer.Deserialize(groupsJson, TechDetectJsonContext.Default.DictionaryStringGroup) ?? new();
     }
 
     /// <summary>

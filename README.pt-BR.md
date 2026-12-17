@@ -52,7 +52,7 @@ As definições de detecção (`technologies.json`, `categories.json`, `groups.j
 
 ## Dados de detecção
 
-As definições JSON em `src/TechDetect/data` vêm do fork público de manutenção `enthec/webappanalyzer` das definições do Wappalyzer (o repositório oficial não é mais público), mescladas por último na commit `64231c0` (2026-12-10; 7.728 tecnologias). Para atualizá-las, substitua os três arquivos (`technologies.json`, `categories.json`, `groups.json`) e confira a compatibilidade de schema com o motor.
+As definições JSON em `src/TechDetect/data` vêm do fork público de manutenção `enthec/webappanalyzer` das definições do Wappalyzer (o repositório oficial não é mais público), mescladas por último na commit `64231c0` (2026-12-10; 7.728 tecnologias). Para atualizá-las, substitua os três arquivos (`technologies.json`, `categories.json`, `groups.json`) e confira a compatibilidade de schema com o motor. A biblioteca e a CLI rodam em qualquer plataforma e são compatíveis com Native AOT (a CLI define `PublishAot`; publique por SO-alvo com `dotnet publish -r <rid>`).
 
 ## Build e testes
 

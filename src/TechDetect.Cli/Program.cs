@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using TechDetect.Scanner;
 
 namespace TechDetect.Cli;
@@ -138,8 +139,7 @@ public static class Program
     private static async Task<int> RunAsync(Options options)
     {
         using var scanner = new WappalyzerScanner(options.DataDir);
-        var jsonResults = new List<object>();
-        var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
+        var jsonResults = new List<UrlTechnologiesResult>();
 
         foreach (var url in options.Urls)
         {
@@ -151,16 +151,16 @@ public static class Program
 
             if (options.Json)
             {
-                jsonResults.Add(new
+                jsonResults.Add(new UrlTechnologiesResult
                 {
-                    url,
-                    technologies = technologies.Select(t => new
+                    Url = url,
+                    Technologies = technologies.Select(t => new DetectedTechnology
                     {
-                        name = t.Name,
-                        version = t.Version,
-                        confidence = t.Confidence,
-                        categories = t.Categories,
-                        groups = t.Groups
+                        Name = t.Name,
+                        Version = t.Version,
+                        Confidence = t.Confidence,
+                        Categories = t.Categories,
+                        Groups = t.Groups
                     }).ToList()
                 });
             }
@@ -181,7 +181,7 @@ public static class Program
         }
 
         if (options.Json)
-            Console.WriteLine(JsonSerializer.Serialize(jsonResults, jsonOptions));
+            Console.WriteLine(JsonSerializer.Serialize(jsonResults, CliJsonContext.Default.ListUrlTechnologiesResult));
 
         return 0;
     }
@@ -201,4 +201,25 @@ public static class Program
         Console.WriteLine("  TechDetect detect example.com --json --min-confidence 50");
         Console.WriteLine("  TechDetect batch urls.txt");
     }
+}
+
+public sealed class UrlTechnologiesResult
+{
+    public string Url { get; set; } = "";
+    public List<DetectedTechnology> Technologies { get; set; } = new();
+}
+
+public sealed class DetectedTechnology
+{
+    public string Name { get; set; } = "";
+    public string Version { get; set; } = "";
+    public int Confidence { get; set; }
+    public List<string> Categories { get; set; } = new();
+    public List<string> Groups { get; set; } = new();
+}
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true)]
+[JsonSerializable(typeof(List<UrlTechnologiesResult>))]
+public partial class CliJsonContext : JsonSerializerContext
+{
 }

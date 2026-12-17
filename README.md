@@ -42,7 +42,7 @@ Options: `--json` (machine-readable output), `--min-confidence <0-100>`, `--data
 
 ## Detection data
 
-The JSON definitions in `src/TechDetect/data` come from the public `enthec/webappanalyzer` maintenance fork of the Wappalyzer definitions (the official repository is no longer public), last merged at commit `64231c0` (2026-12-10; 7,728 technologies). To update them, replace the three files (`technologies.json`, `categories.json`, `groups.json`) and check schema compatibility with the engine.
+The JSON definitions in `src/TechDetect/data` come from the public `enthec/webappanalyzer` maintenance fork of the Wappalyzer definitions (the official repository is no longer public), last merged at commit `64231c0` (2026-12-10; 7,728 technologies). To update them, replace the three files (`technologies.json`, `categories.json`, `groups.json`) and check schema compatibility with the engine. The library and CLI run on any platform and are Native AOT-compatible (the CLI sets `PublishAot`; publish per target OS with `dotnet publish -r <rid>`).
 
 ## NuGet
 
