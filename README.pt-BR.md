@@ -1,5 +1,7 @@
 # TechDetect
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?style=for-the-badge)](https://github.com/sponsors/rodrigoramosrs)
+
 **Português (Brasil)** · [English](README.md)
 
 Sonda de fingerprint de tecnologia para .NET. O TechDetect é um port do motor de detecção do Wappalyzer: lê as definições oficiais `technologies.json` (mais `categories.json` e `groups.json`) e identifica a stack de tecnologia de um alvo web por análise HTTP estática - headers, HTML, cookies, meta tags, fontes de script, seletores DOM, variáveis JS globais, conteúdo de scripts inline e externos referenciados, texto visível e regras de estilos inline/referenciados, além de requisições limitadas a robots.txt e probes. Sem navegador envolvido.
