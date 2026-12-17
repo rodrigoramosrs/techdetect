@@ -68,4 +68,8 @@ Defina a variável de ambiente `GITHUB_PAT` localmente; nunca commite o token.
 
 Aumente o `<Version>` em `src/TechDetect/TechDetect.csproj` e faça push para a `main`. O `--skip-duplicate` torna re-runs da mesma versão seguros (sem erro, sem sobrescrever).
 
+### Atualizações agendadas do catálogo
+
+O `publish-nuget.yml` também roda semanalmente (`schedule: '0 6 * * 1'`, segundas às 06:00 UTC). Só em execuções agendadas/manuais, ele compara o catálogo público do `enthec/webappanalyzer` com `.github/upstream-state.json` (via `.github/scripts/update_technologies.py`): o merge acontece no máximo a cada 7 dias e só quando o conteúdo do catálogo muda de fato. Numa mudança real, ele mescla `technologies.json`/`categories.json`/`groups.json`, roda build+test, sobe a versão patch, commita como `github-actions[bot]` e empacota/publica a nova versão na mesma execução, sob esta mesma policy de Trusted Publishing. Semanas sem mudança no upstream terminam logo após a etapa de checagem, sem empacotar nem publicar. Um disparo manual com `force_update` ignora a guarda de 7 dias.
+
 Referência: https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing
