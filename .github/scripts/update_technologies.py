@@ -9,11 +9,16 @@ human-readable notes go to stderr):
   merge   Download the split technology files at the upstream SHA, merge
           them, and rewrite data/*.json only where content changed.
           Prints data_changed=/upstream_sha=/technologies=.
+  update-deps
+          Move every exact NuGet PackageReference under --scan-dir to the
+          latest stable version on nuget.org. Prints deps_changed=,
+          lib_deps_changed= and updated_packages=.
   bump    Increment the patch component of <Version> in the library
           project, and record it in the state file. Prints new_version=.
 """
 import argparse
 import datetime
+import glob
 import json
 import os
 import re
@@ -30,18 +35,18 @@ def log(message):
     print(message, file=sys.stderr)
 
 
-def request(url, accept=None):
+def request(url, accept=None, use_auth=True):
     headers = {"User-Agent": "techdetect-catalog-updater"}
     if accept:
         headers["Accept"] = accept
-    token = os.environ.get("GITHUB_TOKEN")
+    token = os.environ.get("GITHUB_TOKEN") if use_auth else None
     if token:
         headers["Authorization"] = "Bearer " + token
     return urllib.request.Request(url, headers=headers)
 
 
-def get_json(url):
-    with urllib.request.urlopen(request(url, "application/vnd.github+json"), timeout=120) as response:
+def get_json(url, use_auth=True):
+    with urllib.request.urlopen(request(url, "application/vnd.github+json", use_auth), timeout=120) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
@@ -177,6 +182,80 @@ def cmd_merge(args):
     return 0
 
 
+def latest_stable_version(package_id):
+    data = get_json("https://api.nuget.org/v3-flatcontainer/" + package_id.lower() + "/index.json", use_auth=False)
+    stable = [v for v in data.get("versions", []) if "-" not in v.split("+")[0]]
+    return stable[-1] if stable else None
+
+
+def version_parts(value):
+    parts = value.split("+")[0].split(".")
+    numbers = []
+    for part in parts:
+        if not part.isdigit():
+            return None
+        numbers.append(int(part))
+    return numbers
+
+
+def is_newer(candidate, current):
+    cand = version_parts(candidate)
+    cur = version_parts(current)
+    if cand is None or cur is None:
+        return False
+    width = max(len(cand), len(cur))
+    cand = cand + [0] * (width - len(cand))
+    cur = cur + [0] * (width - len(cur))
+    return cand > cur
+
+
+def cmd_update_deps(args):
+    project_files = sorted(glob.glob(os.path.join(args.scan_dir, "**", "*.csproj"), recursive=True))
+    lib_project_abs = os.path.abspath(args.lib_project)
+    latest_cache = {}
+    updated = []
+    lib_updated = []
+    for project_file in project_files:
+        with open(project_file, encoding="utf-8", newline="") as handle:
+            text = handle.read()
+        before = len(updated)
+
+        def replace_tag(match):
+            tag = match.group(0)
+            include = re.search('Include="([^"]+)"', tag)
+            version = re.search('Version="([^"]+)"', tag)
+            if not include or not version:
+                return tag
+            package_id = include.group(1)
+            current = version.group(1)
+            if any(ch in current for ch in "*[(") or "," in current or " " in current.strip():
+                log("Skipping non-exact version for " + package_id + ": " + current)
+                return tag
+            if package_id not in latest_cache:
+                try:
+                    latest_cache[package_id] = latest_stable_version(package_id)
+                except Exception as error:
+                    log("Warning: could not query latest version for " + package_id + ": " + str(error))
+                    latest_cache[package_id] = None
+            latest = latest_cache[package_id]
+            if latest and is_newer(latest, current):
+                updated.append(package_id + ":" + current + "->" + latest)
+                return re.sub('Version="[^"]+"', 'Version="' + latest + '"', tag, count=1)
+            return tag
+
+        new_text = re.sub(r"<PackageReference[^>]*?/>", replace_tag, text)
+        if new_text != text:
+            with open(project_file, "w", encoding="utf-8", newline="") as handle:
+                handle.write(new_text)
+            if os.path.abspath(project_file) == lib_project_abs:
+                lib_updated.extend(updated[before:])
+            log("Updated " + project_file + ": " + ", ".join(updated[before:]))
+    print("deps_changed=" + str(len(updated) > 0).lower())
+    print("lib_deps_changed=" + str(len(lib_updated) > 0).lower())
+    print("updated_packages=" + ",".join(updated))
+    return 0
+
+
 def cmd_bump(args):
     with open(args.project_file, encoding="utf-8") as handle:
         text = handle.read()
@@ -218,6 +297,11 @@ def main():
     p_merge.add_argument("--data-dir", default="src/TechDetect/data")
     p_merge.add_argument("--upstream-sha", default="")
     p_merge.set_defaults(func=cmd_merge)
+
+    p_deps = sub.add_parser("update-deps", parents=[common])
+    p_deps.add_argument("--scan-dir", default="src")
+    p_deps.add_argument("--lib-project", default="src/TechDetect/TechDetect.csproj")
+    p_deps.set_defaults(func=cmd_update_deps)
 
     p_bump = sub.add_parser("bump", parents=[common])
     p_bump.set_defaults(func=cmd_bump)

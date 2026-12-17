@@ -3,10 +3,12 @@ name: Publish NuGet
 on:
   push:
     branches: [main]
-  # Weekly upstream-catalog watch. The update steps below only run on this
-  # schedule (or manual dispatch), at most once every
-  # MIN_UPDATE_INTERVAL_DAYS days and only when the catalog really changes,
-  # so every upstream commit does not churn CI or the NuGet account.
+  # Weekly upstream watch (catalog + dependencies). The update steps below
+  # only run on this schedule (or manual dispatch): catalog merges at most
+  # once every MIN_UPDATE_INTERVAL_DAYS days, dependencies move to the latest
+  # stable, and a scheduled run only packs/publishes when the catalog data
+  # or a dependency of the published library actually changed, so routine
+  # upstream/dependency churn does not spam CI or the NuGet account.
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -48,54 +50,62 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 .github/scripts/update_technologies.py merge >> "$GITHUB_OUTPUT"
+      - name: Update NuGet dependencies to latest stable
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        id: upstream-deps
+        run: python3 .github/scripts/update_technologies.py update-deps >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@v4
-        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' }}
+        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.deps_changed == 'true' }}
         with:
           dotnet-version: '10.0.x'
       - name: Build and test updated catalog
-        if: ${{ steps.upstream-merge.outputs.data_changed == 'true' }}
+        if: ${{ steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.deps_changed == 'true' }}
         run: |
           dotnet build TechDetect.slnx --configuration Release
           dotnet test TechDetect.slnx --configuration Release
       - name: Bump package version
-        if: ${{ steps.upstream-merge.outputs.data_changed == 'true' }}
+        if: ${{ steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
         id: bump-version
         run: python3 .github/scripts/update_technologies.py bump >> "$GITHUB_OUTPUT"
       - name: Commit catalog update
-        if: ${{ steps.upstream-check.outputs.changed == 'true' }}
+        if: ${{ steps.upstream-check.outputs.changed == 'true' || steps.upstream-deps.outputs.deps_changed == 'true' }}
         env:
           UPSTREAM_SHA: ${{ steps.upstream-check.outputs.upstream_sha }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/TechDetect/data/technologies.json src/TechDetect/data/categories.json src/TechDetect/data/groups.json src/TechDetect/TechDetect.csproj .github/upstream-state.json
+          git add src .github/upstream-state.json
           if git diff --cached --quiet; then
-            echo "No catalog changes to commit."
+            echo "No changes to commit."
             exit 0
           fi
-          git commit -m "chore: update technologies catalog from upstream ${UPSTREAM_SHA:0:7}"
+          if [ "${{ steps.upstream-merge.outputs.data_changed }}" = "true" ]; then
+            git commit -m "chore: update technologies catalog from upstream ${UPSTREAM_SHA:0:7}"
+          else
+            git commit -m "chore: update NuGet dependencies to latest stable"
+          fi
           git push
       - name: Pack NuGet
-        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' }}
+        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
         run: dotnet pack src/TechDetect/TechDetect.csproj --configuration Release -o nupkg
       - name: List packed files
-        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' }}
+        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
         run: ls -la nupkg
       - name: NuGet login (OIDC temp API key)
-        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' }}
+        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
         id: login-nuget-org
         uses: NuGet/login@v1
         with:
           user: ${{ vars.NUGET_USER }}
       - name: Publish to NuGet.org
-        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' }}
+        if: ${{ github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true' }}
         run: |
           dotnet nuget push nupkg/TechDetect.*.nupkg \
             --api-key ${{ steps.login-nuget-org.outputs.NUGET_API_KEY }} \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
       - name: Publish to GitHub Packages
-        if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true') }}
+        if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.upstream-merge.outputs.data_changed == 'true' || steps.upstream-deps.outputs.lib_deps_changed == 'true') }}
         run: |
           dotnet nuget push nupkg/TechDetect.*.nupkg \
             --api-key ${{ secrets.GITHUB_TOKEN }} \
