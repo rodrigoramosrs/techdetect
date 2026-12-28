@@ -1,6 +1,6 @@
 {
   "upstreamRepository": "enthec/webappanalyzer",
-  "upstreamCommit": "64231c071c49ece0314dfe2de86eea20befd00c2",
-  "updatedAtUtc": "2026-12-16T12:00:00Z",
-  "packageVersion": "1.0.2"
+  "upstreamCommit": "1cef33b393b9f120abc7a6fa15c71c74a3b9ff49",
+  "updatedAtUtc": "2026-12-28T06:26:22Z",
+  "packageVersion": "1.0.3"
 }

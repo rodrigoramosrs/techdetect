@@ -13143,6 +13143,24 @@
     ],
     "website": "https://lets-blade.com"
   },
+  "Blade React Bridge": {
+    "cats": [
+      18
+    ],
+    "description": "Blade React Bridge turns native Laravel Blade into a React single-page application without writing React, with automatic site lightening.",
+    "icon": "Blade React Bridge.svg",
+    "implies": [
+      "Laravel",
+      "React"
+    ],
+    "js": {
+      "BladeReact.version": ""
+    },
+    "scriptSrc": [
+      "/blade-react/runtime\\.js"
+    ],
+    "website": "https://github.com/kull-works/blade-react-bridge"
+  },
   "Blankshield": {
     "cats": [
       16
@@ -15034,6 +15052,21 @@
       "\\.bookvisit\\.com/"
     ],
     "website": "https://bookvisit.com"
+  },
+  "BookWyrm": {
+    "cats": [
+      2
+    ],
+    "description": "BookWyrm is a free, open-source social network for tracking and reviewing books that federates over ActivityPub.",
+    "dom": [
+      "a[href='https://github.com/bookwyrm-social/bookwyrm']"
+    ],
+    "icon": "BookWyrm.png",
+    "oss": true,
+    "scriptSrc": [
+      "/static/js/bookwyrm\\.[0-9a-f]+\\.js"
+    ],
+    "website": "https://joinbookwyrm.com"
   },
   "Bool TypeScript": {
     "cats": [
@@ -24335,6 +24368,26 @@
     "xhr": [
       "\\.commercelayer\\.io"
     ]
+  },
+  "CommerceOS": {
+    "cats": [
+      1,
+      6
+    ],
+    "description": "CommerceOS is a platform for building and running online stores and business websites, with themes, bookings and payments.",
+    "headers": {
+      "x-cos-render": "",
+      "x-cos-theme": ""
+    },
+    "meta": {
+      "generator": "^CommerceOS$"
+    },
+    "scriptSrc": [
+      "/_cos/rt/platform\\.[0-9a-f]+\\.js"
+    ],
+    "saas": true,
+    "website": "https://www.trycommerceos.com",
+    "icon": "CommerceOS.svg"
   },
   "commercetools": {
     "cats": [
@@ -35465,6 +35518,26 @@
     ],
     "website": "https://www.embluemail.com/en"
   },
+  "EmDash": {
+    "cats": [
+      1
+    ],
+    "description": "EmDash is an open-source CMS built on Astro that runs on Cloudflare Workers or Node.js.",
+    "dom": {
+      "img[src*='/_emdash/api/media/file/'], img[src*='%2F_emdash%2Fapi%2Fmedia%2Ffile%2F'], img[srcset*='/_emdash/api/media/file/'], img[srcset*='%2F_emdash%2Fapi%2Fmedia%2Ffile%2F'], link[href*='/_emdash/api/media/file/'], meta[content*='/_emdash/api/media/file/']": {
+        "exists": ""
+      }
+    },
+    "icon": "EmDash.svg",
+    "implies": [
+      "Astro"
+    ],
+    "meta": {
+      "generator": "^EmDash(?:\\s([\\d.]+))?$\\;version:\\1"
+    },
+    "oss": true,
+    "website": "https://emdashcms.com"
+  },
   "Emergent": {
     "cats": [
       1
@@ -42801,6 +42874,25 @@
     ],
     "website": "https://freedomkit.ai"
   },
+  "freeehouse": {
+    "cats": [
+      51
+    ],
+    "description": "freeehouse is a German website builder and managed website service for small businesses.",
+    "headers": {
+      "X-Powered-By": "^freeehouse$"
+    },
+    "meta": {
+      "generator": "^freeehouse$"
+    },
+    "icon": "freeehouse.svg",
+    "saas": true,
+    "pricing": [
+      "recurring",
+      "low"
+    ],
+    "website": "https://www.freeehouse.de"
+  },
   "Freemius": {
     "cats": [
       6
@@ -43120,6 +43212,21 @@
       "static\\.fbot\\.me/friendbuy\\.js"
     ],
     "website": "https://www.friendbuy.com"
+  },
+  "Friendica": {
+    "cats": [
+      2
+    ],
+    "description": "Friendica is a free, open-source decentralised social network server that federates with other servers over ActivityPub, diaspora* and OStatus.",
+    "headers": {
+      "X-Friendica-Version": "^([\\d.]+)\\;version:\\1"
+    },
+    "icon": "Friendica.png",
+    "meta": {
+      "generator": "^Friendica ([\\d.]+)\\;version:\\1"
+    },
+    "oss": true,
+    "website": "https://friendi.ca"
   },
   "Friendly Analytics": {
     "cats": [
@@ -43764,6 +43871,19 @@
     ],
     "saas": true,
     "website": "https://fundrazr.com"
+  },
+  "Funkwhale": {
+    "cats": [
+      38
+    ],
+    "description": "Funkwhale is a free, open-source platform for hosting, sharing and listening to music and podcasts that federates over ActivityPub.",
+    "icon": "Funkwhale.svg",
+    "meta": {
+      "application-name": "^Funkwhale$",
+      "generator": "^Funkwhale$"
+    },
+    "oss": true,
+    "website": "https://funkwhale.audio"
   },
   "Funnel Science": {
     "cats": [
@@ -51550,6 +51670,28 @@
     ],
     "website": "https://www.hostinger.com"
   },
+  "Hostinger AI Builder": {
+    "cats": [
+      51
+    ],
+    "description": "Hostinger AI Builder (formerly Hostinger Website Builder and Hostinger Horizons) is a website and web app builder with a drag-and-drop editor and an AI agent mode that generates sites from text prompts.",
+    "headers": {
+      "X-Powered-By": "^(?:Hostinger AI Builder|Hostinger Horizons|HostingerWebsiteBuilder)$"
+    },
+    "icon": "Hostinger.svg",
+    "meta": {
+      "generator": "^Hostinger (?:AI Builder|Horizons|Website Builder)$"
+    },
+    "pricing": [
+      "low",
+      "recurring"
+    ],
+    "saas": true,
+    "scriptSrc": [
+      "userapp\\.zyrosite\\.com/"
+    ],
+    "website": "https://www.hostinger.com/ai-builder"
+  },
   "Hostinger CDN": {
     "cats": [
       31
@@ -51562,47 +51704,6 @@
     "pricing": [
       "low",
       "recurring"
-    ],
-    "website": "https://www.hostinger.com"
-  },
-  "Hostinger Horizons": {
-    "cats": [
-      51
-    ],
-    "description": "Hostinger Horizons is a no-code web app builder designed to simplify web application creation without requiring programming knowledge.",
-    "headers": {
-      "X-Powered-By": "^Hostinger Horizons$"
-    },
-    "icon": "Hostinger.svg",
-    "meta": {
-      "generator": "^Hostinger Horizons$"
-    },
-    "pricing": [
-      "low",
-      "recurring"
-    ],
-    "saas": true,
-    "website": "https://www.hostinger.com/horizons"
-  },
-  "Hostinger Website Builder": {
-    "cats": [
-      51
-    ],
-    "description": "Hostinger Website Builder is a web-based platform that allows users to create and design websites without needing to write code or have extensive technical knowledge.",
-    "icon": "Hostinger.svg",
-    "implies": [
-      "Vue.js"
-    ],
-    "meta": {
-      "generator": "Hostinger Website Builder"
-    },
-    "pricing": [
-      "low",
-      "recurring"
-    ],
-    "saas": true,
-    "scriptSrc": [
-      "userapp\\.zyrosite\\.com/"
     ],
     "website": "https://www.hostinger.com"
   },
@@ -53023,6 +53124,19 @@
       "/wp-content/plugins/icegram/.*main\\.min\\.js\\?ver=([\\d\\.]+)\\;version:\\1"
     ],
     "website": "https://www.icegram.com"
+  },
+  "Iceshrimp.NET": {
+    "cats": [
+      2
+    ],
+    "description": "Iceshrimp.NET is a free, open-source decentralised microblogging server written in .NET that federates over ActivityPub.",
+    "dom": [
+      "link[href*='/_content/Iceshrimp.Assets.']",
+      "link[href*='Iceshrimp.Backend.'][href$='.styles.css']"
+    ],
+    "icon": "Iceshrimp.NET.png",
+    "oss": true,
+    "website": "https://iceshrimp.net"
   },
   "iCheck": {
     "cats": [
@@ -80033,6 +80147,19 @@
     ],
     "website": "https://owlcarousel2.github.io/OwlCarousel2/"
   },
+  "Owncast": {
+    "cats": [
+      103
+    ],
+    "description": "Owncast is a free, open-source, self-hosted live video streaming and chat server.",
+    "dom": [
+      "a[href='https://owncast.online/help']",
+      "a[href='https://github.com/owncast/owncast']"
+    ],
+    "icon": "Owncast.svg",
+    "oss": true,
+    "website": "https://owncast.online"
+  },
   "ownCloud": {
     "cats": [
       19
@@ -83883,6 +84010,19 @@
       "\\.cookie\\.pii\\.ai/"
     ],
     "website": "https://pii.ai"
+  },
+  "PieFed": {
+    "cats": [
+      2
+    ],
+    "description": "PieFed is a free, open-source link aggregator and discussion forum that federates with Lemmy and other servers over ActivityPub.",
+    "dom": [
+      "a[href^='https://join.piefed.social']",
+      "link[href*='/static/images/piefed_logo_icon']"
+    ],
+    "icon": "PieFed.png",
+    "oss": true,
+    "website": "https://join.piefed.social"
   },
   "Piggy": {
     "cats": [
@@ -98569,6 +98709,9 @@
     "cats": [
       32,
       90,
+      29,
+      76,
+      52,
       5
     ],
     "description": "Scrapive is an on-site and WhatsApp marketing platform that provides sales and conversion optimization solutions for ecommerce websites.",
@@ -100844,6 +100987,18 @@
     ],
     "saas": true,
     "website": "https://web.sharing.tw"
+  },
+  "Sharkey": {
+    "cats": [
+      2
+    ],
+    "description": "Sharkey is a free, open-source decentralised microblogging server, a fork of Misskey, that federates over ActivityPub.",
+    "dom": [
+      "link[href*='/static-assets/fonts/sharkey-icons/']"
+    ],
+    "icon": "Sharkey.png",
+    "oss": true,
+    "website": "https://joinsharkey.org"
   },
   "Sharpay": {
     "cats": [
@@ -105940,6 +106095,25 @@
     "saas": true,
     "website": "https://smilii.net"
   },
+  "Smith & Victory": {
+    "cats": [
+      51
+    ],
+    "description": "Smith & Victory is a German marketing agency that builds and manages websites for its clients.",
+    "headers": {
+      "X-Powered-By": "^Smith & Victory$"
+    },
+    "meta": {
+      "generator": "^Smith & Victory$"
+    },
+    "icon": "Smith & Victory.svg",
+    "saas": true,
+    "pricing": [
+      "recurring",
+      "mid"
+    ],
+    "website": "https://www.smithvictory.de"
+  },
   "Smootify": {
     "cats": [
       6
@@ -107073,6 +107247,39 @@
     ],
     "saas": true,
     "website": "https://www.solvemate.com"
+  },
+  "Solvexo": {
+    "cats": [
+      6
+    ],
+    "description": "Solvexo is an all-in-one commerce platform for online stores, point of sale, digital products and services.",
+    "headers": {
+      "x-solvexo-platform": "",
+      "x-solvexo-store": "",
+      "x-powered-by": "^Solvexo$"
+    },
+    "meta": {
+      "generator": "^Solvexo$",
+      "solvexo-shop-id": ""
+    },
+    "js": {
+      "Solvexo": "",
+      "Solvexo.platform": "^Solvexo$",
+      "Solvexo.shop": ""
+    },
+    "scriptSrc": [
+      "/_solvexo/storefront\\.js"
+    ],
+    "url": [
+      "^https?://[^/]+\\.solvexo\\.store(?:/|$)"
+    ],
+    "saas": true,
+    "pricing": [
+      "low",
+      "recurring"
+    ],
+    "website": "https://www.solvexo.store",
+    "icon": "Solvexo.png"
   },
   "Solvvy": {
     "cats": [
@@ -110891,6 +111098,18 @@
     ],
     "saas": true,
     "website": "https://www.strut.fit"
+  },
+  "STTC by Sanitize": {
+    "cats": [
+      57
+    ],
+    "description": "STTC is an HTML-first, Bun-native static site renderer with components, images, SEO and discovery output built in.",
+    "icon": "STTC.svg",
+    "meta": {
+      "generator": "^STTC$"
+    },
+    "oss": true,
+    "website": "https://github.com/asgerkrause/sttc"
   },
   "STUDIO": {
     "cats": [
@@ -120720,6 +120939,26 @@
     "saas": true,
     "website": "https://ulogin.ru"
   },
+  "Ultanimus": {
+    "cats": [
+      10
+    ],
+    "description": "Ultanimus is a cookieless web and product analytics platform.",
+    "icon": "Ultanimus.svg",
+    "js": {
+      "ultanimus.track": ""
+    },
+    "pricing": [
+      "low",
+      "freemium",
+      "recurring"
+    ],
+    "saas": true,
+    "scriptSrc": [
+      "[/.]ultanimus\\.com/s\\.js"
+    ],
+    "website": "https://ultanimus.com"
+  },
   "Ultimate": {
     "cats": [
       52,
@@ -122596,6 +122835,24 @@
       "vaadinBootstrap\\.js(?:\\?v=([\\d.]+))?\\;version:\\1"
     ],
     "website": "https://vaadin.com"
+  },
+  "vaaling": {
+    "cats": [
+      75
+    ],
+    "description": "vaaling is a German email hosting and domain provider.",
+    "dns": {
+      "MX": [
+        "mail\\.vaaling\\.de"
+      ]
+    },
+    "icon": "vaaling.svg",
+    "saas": true,
+    "pricing": [
+      "recurring",
+      "low"
+    ],
+    "website": "https://vaaling.de"
   },
   "Vacation Labs": {
     "cats": [
@@ -130027,7 +130284,12 @@
     "dom": [
       "div[class*='wp-block-group'] > div[class*='wp-block-']",
       "link[rel~=stylesheet][href*='/wp-content/'] ~ link[rel~=stylesheet][href*='/wp-includes/']",
-      "link[rel~=stylesheet][href*='/wp-includes/'] ~ link[rel~=stylesheet][href*='/wp-content/']"
+      "link[rel~=stylesheet][href*='/wp-includes/'] ~ link[rel~=stylesheet][href*='/wp-content/']",
+      "link[rel~=stylesheet][id$='-css'][href*='/wp-content/']",
+      "link[rel~=stylesheet][id$='-css'][href*='/wp-includes/']",
+      "script[id$='-js'][src*='/wp-content/']",
+      "script[id$='-js'][src*='/wp-includes/']",
+      "link[rel='https://api.w.org/']"
     ],
     "headers": {
       "X-Pingback": "/xmlrpc\\.php$",
@@ -130330,6 +130592,23 @@
       "\\.worketc\\.com"
     ],
     "website": "https://www.worketc.com"
+  },
+  "Workfile": {
+    "cats": [
+      51
+    ],
+    "description": "Workfile is a website builder that makes and hosts sites for small businesses from a conversation with AI.",
+    "icon": "Workfile.svg",
+    "meta": {
+      "generator": "^Workfile$"
+    },
+    "pricing": [
+      "freemium",
+      "low",
+      "recurring"
+    ],
+    "saas": true,
+    "website": "https://workfile.io"
   },
   "Workplace by Meta": {
     "cats": [
@@ -131097,6 +131376,21 @@
     "icon": "Wrike.png",
     "saas": true,
     "website": "https://www.wrike.com"
+  },
+  "WriteFreely": {
+    "cats": [
+      11
+    ],
+    "description": "WriteFreely is a free, open-source, minimalist blogging platform that federates over ActivityPub.",
+    "dom": [
+      "a[href='https://writefreely.org']"
+    ],
+    "icon": "WriteFreely.png",
+    "meta": {
+      "generator": "^WriteFreely$"
+    },
+    "oss": true,
+    "website": "https://writefreely.org"
   },
   "WSHOP": {
     "cats": [
@@ -133330,6 +133624,26 @@
     ],
     "website": "https://zadarma.com"
   },
+  "Zaher": {
+    "cats": [
+      6
+    ],
+    "description": "Zaher is a hosted ecommerce platform for selling physical and digital products, bookings and memberships, aimed at businesses in Saudi Arabia and the Gulf.",
+    "headers": {
+      "x-powered-by": "^Zaher$",
+      "x-zaher-version": ""
+    },
+    "icon": "Zaher.svg",
+    "meta": {
+      "generator": "^Zaher$",
+      "zaher-version": ""
+    },
+    "saas": true,
+    "url": [
+      "^https?://[^/]+\\.myzaher\\.io"
+    ],
+    "website": "https://zaher.io"
+  },
   "Zakeke": {
     "cats": [
       76
@@ -134271,6 +134585,15 @@
     ],
     "website": "https://zieny.com"
   },
+  "Zig": {
+    "cats": [
+      27
+    ],
+    "description": "Zig is a general-purpose programming language and toolchain for maintaining robust, optimal, and reusable software.",
+    "icon": "Zig.svg",
+    "oss": true,
+    "website": "https://ziglang.org"
+  },
   "Ziggy": {
     "cats": [
       59
@@ -134302,6 +134625,21 @@
     ],
     "oss": true,
     "website": "https://www.zimbra.com/"
+  },
+  "Zine": {
+    "cats": [
+      57
+    ],
+    "description": "Zine is a static site generator written in Zig.",
+    "icon": "default.svg",
+    "implies": [
+      "Zig"
+    ],
+    "meta": {
+      "generator": "^Zine(?: v?([\\d\\.]+))?$\\;version:\\1"
+    },
+    "oss": true,
+    "website": "https://zine-ssg.io"
   },
   "ZingChart": {
     "cats": [

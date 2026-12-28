@@ -7,7 +7,7 @@
     <RootNamespace>TechDetect</RootNamespace>
     <AssemblyName>TechDetect</AssemblyName>
     <PackageId>TechDetect</PackageId>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
@@ -22,7 +22,7 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AngleSharp" Version="1.11.2" />
+    <PackageReference Include="AngleSharp" Version="1.11.4" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="data\technologies.json" LogicalName="TechDetect.data.technologies.json" />
