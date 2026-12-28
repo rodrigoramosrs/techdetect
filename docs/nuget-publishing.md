@@ -66,7 +66,7 @@ Set the `GITHUB_PAT` environment variable locally; never commit the token itself
 
 ## New releases
 
-Bump `<Version>` in `src/TechDetect/TechDetect.csproj` and push to `main`. `--skip-duplicate` makes re-runs of the same version safe (no error, no overwrite).
+Bump `<Version>` in `src/TechDetect/TechDetect.csproj` and push to `main`. `--skip-duplicate` makes re-runs of the same version safe (no error, no overwrite). After both package feeds publish successfully, the same workflow creates `v<Version>` and a GitHub release with the `.nupkg` attached. Existing tags, releases and assets are reused; an existing tag pointing at another commit stops the run instead of being moved.
 
 ### Scheduled catalog updates
 

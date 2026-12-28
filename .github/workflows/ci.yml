@@ -24,3 +24,5 @@ jobs:
         run: dotnet build TechDetect.slnx -c ${{ env.CONFIGURATION }} --no-restore
       - name: Test
         run: dotnet test TechDetect.slnx -c ${{ env.CONFIGURATION }} --no-build
+      - name: Test GitHub release synchronization
+        run: python3 .github/scripts/test_sync_github_release.py

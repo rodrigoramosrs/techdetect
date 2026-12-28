@@ -66,7 +66,7 @@ Defina a variável de ambiente `GITHUB_PAT` localmente; nunca commite o token.
 
 ## Novos releases
 
-Aumente o `<Version>` em `src/TechDetect/TechDetect.csproj` e faça push para a `main`. O `--skip-duplicate` torna re-runs da mesma versão seguros (sem erro, sem sobrescrever).
+Aumente o `<Version>` em `src/TechDetect/TechDetect.csproj` e faça push para a `main`. O `--skip-duplicate` torna re-runs da mesma versão seguros (sem erro, sem sobrescrever). Depois que os dois feeds publicarem o pacote, o mesmo workflow cria a tag `v<Version>` e a GitHub Release com o `.nupkg` anexado. Tags, releases e assets existentes são reutilizados; se a tag já apuntar para outro commit, a execução para em vez de movê-la.
 
 ### Atualizações agendadas do catálogo
 
